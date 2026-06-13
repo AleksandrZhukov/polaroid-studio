@@ -1,7 +1,7 @@
 import { Group, Rect, Image as KonvaImage, Text } from 'react-konva'
 import type Konva from 'konva'
 import { CARD_W, CARD_H, WINDOW, computeImageRenderProps, type PhotoTransform } from '../lib/geometry'
-import { formatStampDate, computeStampBox, STAMP_FONT_FAMILY } from '../lib/dateStamp'
+import { formatStampDate, computeStampBox, stampCornerRadius, STAMP_FONT_FAMILY } from '../lib/dateStamp'
 import type { Photo } from '../lib/types'
 
 type Props = {
@@ -22,7 +22,11 @@ export default function PolaroidCard({ photo, transform, interactive, onPan, sha
     : null
 
   const stamp = photo && photo.dateTaken && dateStampCorner
-    ? { text: formatStampDate(photo.dateTaken), box: computeStampBox(formatStampDate(photo.dateTaken), WINDOW, dateStampCorner) }
+    ? {
+        corner: dateStampCorner,
+        text: formatStampDate(photo.dateTaken),
+        box: computeStampBox(formatStampDate(photo.dateTaken), WINDOW, dateStampCorner),
+      }
     : null
 
   const handleDragMove = (e: Konva.KonvaEventObject<DragEvent>) => {
@@ -60,7 +64,7 @@ export default function PolaroidCard({ photo, transform, interactive, onPan, sha
         <>
           <Rect
             x={stamp.box.boxX} y={stamp.box.boxY} width={stamp.box.boxW} height={stamp.box.boxH}
-            fill="rgba(255,255,255,0.5)" cornerRadius={6} listening={false}
+            fill="rgba(255,255,255,0.5)" cornerRadius={stampCornerRadius(stamp.corner)} listening={false}
           />
           <Text
             x={stamp.box.boxX} y={stamp.box.boxY} width={stamp.box.boxW} height={stamp.box.boxH}

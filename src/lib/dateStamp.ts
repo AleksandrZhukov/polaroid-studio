@@ -31,15 +31,27 @@ export type StampBox = {
   boxX: number; boxY: number; boxW: number; boxH: number; fontSize: number
 }
 
-/** Position the date plate in the bottom-left or bottom-right corner of the window. */
+export const STAMP_RADIUS = 16
+
+/** Position the date plate flush into the bottom-left or bottom-right corner of the window. */
 export function computeStampBox(text: string, win: Rect, corner: 'left' | 'right'): StampBox {
   const fontSize = stampFontSize(win.height)
-  const padX = 14, padY = 8, margin = 22
+  const padX = 16, padY = 10
   const boxW = measureTextWidth(text, fontSize) + padX * 2
   const boxH = fontSize + padY * 2
   const boxX = corner === 'left'
-    ? win.x + margin
-    : win.x + win.width - margin - boxW
-  const boxY = win.y + win.height - margin - boxH
+    ? win.x
+    : win.x + win.width - boxW
+  const boxY = win.y + win.height - boxH
   return { boxX, boxY, boxW, boxH, fontSize }
+}
+
+/**
+ * Round only the inner corner (the one facing into the photo); the corners that
+ * touch the photo edges stay square. Konva order: [topLeft, topRight, bottomRight, bottomLeft].
+ */
+export function stampCornerRadius(corner: 'left' | 'right'): [number, number, number, number] {
+  return corner === 'right'
+    ? [STAMP_RADIUS, 0, 0, 0]  // bottom-right plate -> round top-left
+    : [0, STAMP_RADIUS, 0, 0]  // bottom-left plate  -> round top-right
 }

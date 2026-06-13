@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatStampDate, computeStampBox } from './dateStamp'
+import { formatStampDate, computeStampBox, stampCornerRadius, STAMP_RADIUS } from './dateStamp'
 
 describe('formatStampDate', () => {
   it('formats as "D Mon YYYY"', () => {
@@ -11,16 +11,22 @@ describe('formatStampDate', () => {
 describe('computeStampBox', () => {
   const win = { x: 35, y: 35, width: 830, height: 1023 }
 
-  it('anchors to the bottom of the window', () => {
+  it('sits flush against the bottom edge of the window', () => {
     const box = computeStampBox('13 Jun 2026', win, 'left')
-    // bottom edge of the box sits a margin above the window bottom
-    expect(box.boxY + box.boxH).toBeCloseTo(win.y + win.height - 22, 3)
+    expect(box.boxY + box.boxH).toBeCloseTo(win.y + win.height, 3)
   })
 
-  it('left corner starts near the left edge, right corner ends near the right edge', () => {
+  it('left plate is flush left, right plate is flush right', () => {
     const left = computeStampBox('13 Jun 2026', win, 'left')
     const right = computeStampBox('13 Jun 2026', win, 'right')
-    expect(left.boxX).toBeCloseTo(win.x + 22, 3)
-    expect(right.boxX + right.boxW).toBeCloseTo(win.x + win.width - 22, 3)
+    expect(left.boxX).toBeCloseTo(win.x, 3)
+    expect(right.boxX + right.boxW).toBeCloseTo(win.x + win.width, 3)
+  })
+
+  it('rounds only the inner corner', () => {
+    // right plate -> round top-left only
+    expect(stampCornerRadius('right')).toEqual([STAMP_RADIUS, 0, 0, 0])
+    // left plate -> round top-right only
+    expect(stampCornerRadius('left')).toEqual([0, STAMP_RADIUS, 0, 0])
   })
 })

@@ -3,7 +3,7 @@ import JSZip from 'jszip'
 import {
   SHEET_W, SHEET_H, CARD_W, WINDOW, slotX, computeImageRenderProps, type PhotoTransform,
 } from './geometry'
-import { formatStampDate, computeStampBox, STAMP_FONT_FAMILY } from './dateStamp'
+import { formatStampDate, computeStampBox, stampCornerRadius, STAMP_FONT_FAMILY } from './dateStamp'
 import type { Sheet } from './types'
 import type { DateStampSettings } from '../store/useStudioStore'
 
@@ -28,7 +28,7 @@ function drawSheet(
         const box = computeStampBox(text, WINDOW, dateStamp.corner)
         group.add(new Konva.Rect({
           x: box.boxX, y: box.boxY, width: box.boxW, height: box.boxH,
-          fill: 'rgba(255,255,255,0.5)', cornerRadius: 6,
+          fill: 'rgba(255,255,255,0.5)', cornerRadius: stampCornerRadius(dateStamp.corner),
         }))
         group.add(new Konva.Text({
           x: box.boxX, y: box.boxY, width: box.boxW, height: box.boxH,

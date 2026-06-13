@@ -4,7 +4,7 @@ import { dateToInputValue, inputValueToDate } from '../lib/dateStamp'
 
 function Slider(props: {
   label: string; value: number; min: number; max: number; step: number
-  onChange: (v: number) => void; display: string
+  onChange: (v: number) => void; display: string; testId?: string
 }) {
   return (
     <label className="block">
@@ -12,15 +12,16 @@ function Slider(props: {
         <span>{props.label}</span><span>{props.display}</span>
       </div>
       <input type="range" min={props.min} max={props.max} step={props.step} value={props.value}
+        data-testid={props.testId}
         onChange={(e) => props.onChange(parseFloat(e.target.value))}
         className="w-full accent-[var(--color-accent-start)]" />
     </label>
   )
 }
 
-function Btn({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+function Btn({ children, onClick, testId }: { children: React.ReactNode; onClick: () => void; testId?: string }) {
   return (
-    <button onClick={onClick}
+    <button onClick={onClick} data-testid={testId}
       className="rounded-md bg-stage-600 px-2 py-1.5 text-xs text-ink-100 hover:bg-stage-700">
       {children}
     </button>
@@ -56,17 +57,17 @@ export default function ControlPanel() {
       <div className="text-[11px] uppercase tracking-wide text-ink-300">Selected photo</div>
 
       <Slider label="Scale" value={t.scale} min={0.2} max={5} step={0.01}
-        display={`${t.scale.toFixed(2)}×`}
+        display={`${t.scale.toFixed(2)}×`} testId="scale-slider"
         onChange={(v) => updateTransform(photo.id, { scale: v })} />
 
       <Slider label="Rotation" value={t.rotation} min={-180} max={180} step={1}
-        display={`${Math.round(t.rotation)}°`}
+        display={`${Math.round(t.rotation)}°`} testId="rotation-slider"
         onChange={(v) => updateTransform(photo.id, { rotation: v })} />
 
       <div className="grid grid-cols-3 gap-2">
-        <Btn onClick={() => updateTransform(photo.id, { rotation: t.rotation - 90 })}>⟲ 90°</Btn>
+        <Btn testId="rotate-left" onClick={() => updateTransform(photo.id, { rotation: t.rotation - 90 })}>⟲ 90°</Btn>
         <Btn onClick={() => updateTransform(photo.id, { rotation: 0 })}>Straighten</Btn>
-        <Btn onClick={() => updateTransform(photo.id, { rotation: t.rotation + 90 })}>90° ⟳</Btn>
+        <Btn testId="rotate-right" onClick={() => updateTransform(photo.id, { rotation: t.rotation + 90 })}>90° ⟳</Btn>
       </div>
 
       <div className="grid grid-cols-2 gap-2">

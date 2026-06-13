@@ -35,7 +35,7 @@ export default function Filmstrip() {
                 </Stage>
               </button>
             ) : (
-              <div key={i} style={{ width: THUMB_W, height: THUMB_H }}
+              <div key={i} data-testid="blank-slot" style={{ width: THUMB_W, height: THUMB_H }}
                 className="rounded-sm border border-dashed border-stage-600" />
             ),
           )}

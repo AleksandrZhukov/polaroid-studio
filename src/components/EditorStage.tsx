@@ -12,6 +12,7 @@ export default function EditorStage() {
   const photos = useStudioStore((s) => s.photos)
   const currentId = useStudioStore((s) => s.currentId)
   const transforms = useStudioStore((s) => s.transforms)
+  const dateStamp = useStudioStore((s) => s.dateStamp)
   const updateTransform = useStudioStore((s) => s.updateTransform)
 
   const photo = photos.find((p) => p.id === currentId) ?? null
@@ -50,6 +51,7 @@ export default function EditorStage() {
               interactive
               shadow
               ghost
+              dateStampCorner={dateStamp.enabled ? dateStamp.corner : null}
               onPan={(ox, oy) => updateTransform(photo.id, { offsetX: ox, offsetY: oy })}
             />
           )}

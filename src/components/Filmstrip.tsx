@@ -12,6 +12,7 @@ export default function Filmstrip() {
   const photos = useStudioStore((s) => s.photos)
   const currentId = useStudioStore((s) => s.currentId)
   const transforms = useStudioStore((s) => s.transforms)
+  const dateStamp = useStudioStore((s) => s.dateStamp)
   const setCurrent = useStudioStore((s) => s.setCurrent)
 
   const sheets = pairing(photos)
@@ -26,7 +27,8 @@ export default function Filmstrip() {
                 className={`rounded-sm ${p.id === currentId ? 'ring-2 ring-[var(--color-accent-start)]' : 'ring-1 ring-stage-600'}`}>
                 <Stage width={THUMB_W} height={THUMB_H} listening={false}>
                   <Layer scaleX={DS} scaleY={DS}>
-                    <Group><PolaroidCard photo={p} transform={transforms[p.id]} /></Group>
+                    <Group><PolaroidCard photo={p} transform={transforms[p.id]}
+                      dateStampCorner={dateStamp.enabled ? dateStamp.corner : null} /></Group>
                   </Layer>
                 </Stage>
               </button>

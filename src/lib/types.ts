@@ -4,6 +4,7 @@ export type Photo = {
   naturalWidth: number
   naturalHeight: number
   filename: string
+  dateTaken: Date | null
 }
 
 export type Slot = Photo | null

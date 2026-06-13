@@ -3,7 +3,7 @@ import { useStudioStore } from './useStudioStore'
 import type { Photo } from '../lib/types'
 
 const p = (id: string): Photo => ({
-  id, img: {} as HTMLImageElement, naturalWidth: 100, naturalHeight: 100, filename: id,
+  id, img: {} as HTMLImageElement, naturalWidth: 100, naturalHeight: 100, filename: id, dateTaken: null,
 })
 
 beforeEach(() => {

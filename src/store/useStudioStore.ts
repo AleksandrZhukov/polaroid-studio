@@ -2,21 +2,30 @@ import { create } from 'zustand'
 import type { Photo } from '../lib/types'
 import { clampScale, defaultTransform, type PhotoTransform } from '../lib/geometry'
 
+export type DateStampSettings = {
+  enabled: boolean
+  corner: 'left' | 'right'
+}
+
 type StudioState = {
   photos: Photo[]
   transforms: Record<string, PhotoTransform>
   currentId: string | null
+  dateStamp: DateStampSettings
   addPhotos: (photos: Photo[]) => void
   setCurrent: (id: string) => void
   updateTransform: (id: string, partial: Partial<PhotoTransform>) => void
   resetTransform: (id: string) => void
   removePhoto: (id: string) => void
+  setDateStampEnabled: (enabled: boolean) => void
+  setDateStampCorner: (corner: 'left' | 'right') => void
 }
 
 export const useStudioStore = create<StudioState>((set) => ({
   photos: [],
   transforms: {},
   currentId: null,
+  dateStamp: { enabled: false, corner: 'right' },
 
   addPhotos: (incoming) => set((state) => {
     const transforms = { ...state.transforms }
@@ -48,4 +57,12 @@ export const useStudioStore = create<StudioState>((set) => ({
     const currentId = state.currentId === id ? (photos[0]?.id ?? null) : state.currentId
     return { photos, transforms, currentId }
   }),
+
+  setDateStampEnabled: (enabled) => set((state) => ({
+    dateStamp: { ...state.dateStamp, enabled },
+  })),
+
+  setDateStampCorner: (corner) => set((state) => ({
+    dateStamp: { ...state.dateStamp, corner },
+  })),
 }))

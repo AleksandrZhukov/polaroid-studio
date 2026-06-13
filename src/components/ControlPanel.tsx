@@ -1,5 +1,6 @@
 import { useStudioStore } from '../store/useStudioStore'
 import { WINDOW, coverFit, containFit } from '../lib/geometry'
+import { formatStampDate } from '../lib/dateStamp'
 
 function Slider(props: {
   label: string; value: number; min: number; max: number; step: number
@@ -32,6 +33,9 @@ export default function ControlPanel() {
   const transforms = useStudioStore((s) => s.transforms)
   const updateTransform = useStudioStore((s) => s.updateTransform)
   const resetTransform = useStudioStore((s) => s.resetTransform)
+  const dateStamp = useStudioStore((s) => s.dateStamp)
+  const setDateStampEnabled = useStudioStore((s) => s.setDateStampEnabled)
+  const setDateStampCorner = useStudioStore((s) => s.setDateStampCorner)
 
   const photo = photos.find((p) => p.id === currentId)
   const t = currentId ? transforms[currentId] : undefined
@@ -66,6 +70,32 @@ export default function ControlPanel() {
         <Btn onClick={() => updateTransform(photo.id, { scale: containScale, offsetX: 0, offsetY: 0 })}>Fit whole</Btn>
         <Btn onClick={() => updateTransform(photo.id, { offsetX: 0, offsetY: 0 })}>Center</Btn>
         <Btn onClick={() => resetTransform(photo.id)}>Reset all</Btn>
+      </div>
+
+      <div className="flex flex-col gap-3 border-t border-stage-600 pt-4">
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={dateStamp.enabled}
+            onChange={(e) => setDateStampEnabled(e.target.checked)}
+            className="h-4 w-4 accent-[var(--color-accent-start)]" />
+          Stamp date on photo
+        </label>
+        {dateStamp.enabled && (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={() => setDateStampCorner('left')}
+                className={`rounded-md px-2 py-1.5 text-xs ${dateStamp.corner === 'left'
+                  ? 'bg-[var(--color-accent-start)] text-white'
+                  : 'bg-stage-600 text-ink-100 hover:bg-stage-700'}`}>Bottom left</button>
+              <button onClick={() => setDateStampCorner('right')}
+                className={`rounded-md px-2 py-1.5 text-xs ${dateStamp.corner === 'right'
+                  ? 'bg-[var(--color-accent-start)] text-white'
+                  : 'bg-stage-600 text-ink-100 hover:bg-stage-700'}`}>Bottom right</button>
+            </div>
+            <div className="text-[11px] text-ink-300">
+              {photo.dateTaken ? `This photo: ${formatStampDate(photo.dateTaken)}` : 'No date found for this photo'}
+            </div>
+          </>
+        )}
       </div>
     </div>
   )

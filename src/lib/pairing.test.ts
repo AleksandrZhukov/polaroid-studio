@@ -3,7 +3,7 @@ import { pairing } from './pairing'
 import type { Photo } from './types'
 
 const p = (id: string): Photo => ({
-  id, img: {} as HTMLImageElement, naturalWidth: 100, naturalHeight: 100, filename: id,
+  id, img: {} as HTMLImageElement, naturalWidth: 100, naturalHeight: 100, filename: id, dateTaken: null,
 })
 
 describe('pairing', () => {

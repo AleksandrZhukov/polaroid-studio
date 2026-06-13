@@ -1,6 +1,7 @@
-import { Group, Rect, Image as KonvaImage } from 'react-konva'
+import { Group, Rect, Image as KonvaImage, Text } from 'react-konva'
 import type Konva from 'konva'
 import { CARD_W, CARD_H, WINDOW, computeImageRenderProps, type PhotoTransform } from '../lib/geometry'
+import { formatStampDate, computeStampBox, STAMP_FONT_FAMILY } from '../lib/dateStamp'
 import type { Photo } from '../lib/types'
 
 type Props = {
@@ -11,11 +12,17 @@ type Props = {
   shadow?: boolean
   /** Show the full image faded behind the frame so cropped-out areas are visible (editor only). */
   ghost?: boolean
+  /** When set (and the photo has a date), stamp the date in this bottom corner of the photo. */
+  dateStampCorner?: 'left' | 'right' | null
 }
 
-export default function PolaroidCard({ photo, transform, interactive, onPan, shadow, ghost }: Props) {
+export default function PolaroidCard({ photo, transform, interactive, onPan, shadow, ghost, dateStampCorner }: Props) {
   const props = photo
     ? computeImageRenderProps(photo.naturalWidth, photo.naturalHeight, WINDOW, transform)
+    : null
+
+  const stamp = photo && photo.dateTaken && dateStampCorner
+    ? { text: formatStampDate(photo.dateTaken), box: computeStampBox(formatStampDate(photo.dateTaken), WINDOW, dateStampCorner) }
     : null
 
   const handleDragMove = (e: Konva.KonvaEventObject<DragEvent>) => {
@@ -47,6 +54,20 @@ export default function PolaroidCard({ photo, transform, interactive, onPan, sha
             onDragMove={handleDragMove}
           />
         </Group>
+      )}
+      {/* date stamp: black text on a 50% white plate, inside the photo corner */}
+      {stamp && (
+        <>
+          <Rect
+            x={stamp.box.boxX} y={stamp.box.boxY} width={stamp.box.boxW} height={stamp.box.boxH}
+            fill="rgba(255,255,255,0.5)" cornerRadius={6} listening={false}
+          />
+          <Text
+            x={stamp.box.boxX} y={stamp.box.boxY} width={stamp.box.boxW} height={stamp.box.boxH}
+            text={stamp.text} fontSize={stamp.box.fontSize} fontFamily={STAMP_FONT_FAMILY}
+            fill="#000000" align="center" verticalAlign="middle" listening={false}
+          />
+        </>
       )}
       {/* outline of the polaroid window, so the crop boundary is obvious while editing */}
       {ghost && (

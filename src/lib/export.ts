@@ -21,15 +21,11 @@ function drawSheet(layer: Konva.Layer, sheet: Sheet, transforms: Record<string, 
     layer.add(group)
   })
 
-  // cut guides: centre line + corner ticks
-  layer.add(new Konva.Line({
-    points: [CARD_W, 0, CARD_W, SHEET_H], stroke: 'rgba(0,0,0,0.18)', strokeWidth: 1, dash: [18, 14],
-  }))
-  const tick = 28
-  const corners: Array<[number, number, number, number]> = [
-    [CARD_W, 0, CARD_W, tick], [CARD_W, SHEET_H - tick, CARD_W, SHEET_H],
-  ]
-  for (const c of corners) layer.add(new Konva.Line({ points: c, stroke: 'rgba(0,0,0,0.35)', strokeWidth: 2 }))
+  // cut guides: short thin ticks at the top and bottom of the cut point (no full line)
+  const tick = 36
+  const guide = { stroke: 'rgba(0,0,0,0.55)', strokeWidth: 1.5 }
+  layer.add(new Konva.Line({ points: [CARD_W, 0, CARD_W, tick], ...guide }))
+  layer.add(new Konva.Line({ points: [CARD_W, SHEET_H - tick, CARD_W, SHEET_H], ...guide }))
 }
 
 /** Render one sheet to a PNG Blob at full print resolution (1800x1200). */

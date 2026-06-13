@@ -22,8 +22,8 @@ function drawSheet(layer: Konva.Layer, sheet: Sheet, transforms: Record<string, 
   })
 
   // cut guides: short thin ticks at the top and bottom of the cut point (no full line)
-  const tick = 36
-  const guide = { stroke: 'rgba(0,0,0,0.55)', strokeWidth: 1.5 }
+  const tick = 15
+  const guide = { stroke: 'rgba(0,0,0,0.2)', strokeWidth: 1 }
   layer.add(new Konva.Line({ points: [CARD_W, 0, CARD_W, tick], ...guide }))
   layer.add(new Konva.Line({ points: [CARD_W, SHEET_H - tick, CARD_W, SHEET_H], ...guide }))
 }

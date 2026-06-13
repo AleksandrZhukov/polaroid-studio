@@ -27,8 +27,8 @@ export default function SheetPreview() {
             </Group>
           ))}
           {/* cut guides: short thin ticks top and bottom (no full line) */}
-          <Line points={[CARD_W, 0, CARD_W, 90]} stroke="rgba(0,0,0,0.5)" strokeWidth={1.5} strokeScaleEnabled={false} />
-          <Line points={[CARD_W, SHEET_H - 90, CARD_W, SHEET_H]} stroke="rgba(0,0,0,0.5)" strokeWidth={1.5} strokeScaleEnabled={false} />
+          <Line points={[CARD_W, 0, CARD_W, 90]} stroke="rgba(0,0,0,0.2)" strokeWidth={1} strokeScaleEnabled={false} />
+          <Line points={[CARD_W, SHEET_H - 90, CARD_W, SHEET_H]} stroke="rgba(0,0,0,0.2)" strokeWidth={1} strokeScaleEnabled={false} />
         </Layer>
       </Stage>
       <div className="text-[11px] text-ink-300">4×6 in · cut on the dashed line</div>

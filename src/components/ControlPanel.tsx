@@ -1,0 +1,72 @@
+import { useStudioStore } from '../store/useStudioStore'
+import { WINDOW, coverFit, containFit } from '../lib/geometry'
+
+function Slider(props: {
+  label: string; value: number; min: number; max: number; step: number
+  onChange: (v: number) => void; display: string
+}) {
+  return (
+    <label className="block">
+      <div className="mb-1 flex justify-between text-[11px] uppercase tracking-wide text-ink-300">
+        <span>{props.label}</span><span>{props.display}</span>
+      </div>
+      <input type="range" min={props.min} max={props.max} step={props.step} value={props.value}
+        onChange={(e) => props.onChange(parseFloat(e.target.value))}
+        className="w-full accent-[var(--color-accent-start)]" />
+    </label>
+  )
+}
+
+function Btn({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+  return (
+    <button onClick={onClick}
+      className="rounded-md bg-stage-600 px-2 py-1.5 text-xs text-ink-100 hover:bg-stage-700">
+      {children}
+    </button>
+  )
+}
+
+export default function ControlPanel() {
+  const photos = useStudioStore((s) => s.photos)
+  const currentId = useStudioStore((s) => s.currentId)
+  const transforms = useStudioStore((s) => s.transforms)
+  const updateTransform = useStudioStore((s) => s.updateTransform)
+  const resetTransform = useStudioStore((s) => s.resetTransform)
+
+  const photo = photos.find((p) => p.id === currentId)
+  const t = currentId ? transforms[currentId] : undefined
+  if (!photo || !t) {
+    return <div className="p-4 text-sm text-ink-300">Select a photo to edit.</div>
+  }
+
+  const cover = coverFit(photo.naturalWidth, photo.naturalHeight, WINDOW.width, WINDOW.height)
+  const contain = containFit(photo.naturalWidth, photo.naturalHeight, WINDOW.width, WINDOW.height)
+  const containScale = contain / cover // transform.scale that fits whole image
+
+  return (
+    <div className="flex flex-col gap-5 p-4">
+      <div className="text-[11px] uppercase tracking-wide text-ink-300">Selected photo</div>
+
+      <Slider label="Scale" value={t.scale} min={0.2} max={5} step={0.01}
+        display={`${t.scale.toFixed(2)}×`}
+        onChange={(v) => updateTransform(photo.id, { scale: v })} />
+
+      <Slider label="Rotation" value={t.rotation} min={-180} max={180} step={1}
+        display={`${Math.round(t.rotation)}°`}
+        onChange={(v) => updateTransform(photo.id, { rotation: v })} />
+
+      <div className="grid grid-cols-3 gap-2">
+        <Btn onClick={() => updateTransform(photo.id, { rotation: t.rotation - 90 })}>⟲ 90°</Btn>
+        <Btn onClick={() => updateTransform(photo.id, { rotation: 0 })}>Straighten</Btn>
+        <Btn onClick={() => updateTransform(photo.id, { rotation: t.rotation + 90 })}>90° ⟳</Btn>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <Btn onClick={() => updateTransform(photo.id, { scale: 1, offsetX: 0, offsetY: 0 })}>Fit cover</Btn>
+        <Btn onClick={() => updateTransform(photo.id, { scale: containScale, offsetX: 0, offsetY: 0 })}>Fit whole</Btn>
+        <Btn onClick={() => updateTransform(photo.id, { offsetX: 0, offsetY: 0 })}>Center</Btn>
+        <Btn onClick={() => resetTransform(photo.id)}>Reset all</Btn>
+      </div>
+    </div>
+  )
+}

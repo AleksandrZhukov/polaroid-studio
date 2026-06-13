@@ -52,7 +52,7 @@ export default function PolaroidCard({ photo, transform, interactive, onPan, sha
       {ghost && (
         <Rect
           x={WINDOW.x} y={WINDOW.y} width={WINDOW.width} height={WINDOW.height}
-          stroke="rgba(124,92,255,0.9)" strokeWidth={2} dash={[10, 6]} listening={false}
+          stroke="rgba(180,180,190,0.9)" strokeWidth={2} dash={[10, 6]} listening={false}
         />
       )}
     </Group>

@@ -8,9 +8,9 @@ export const CARD_H = SHEET_H     // 1200
 export const PX_PER_MM = DPI / 25.4
 
 /** Frame borders specified in millimetres on the final print, converted to px. */
-export const BORDER_SIDE = Math.round(5 * PX_PER_MM)   // 5mm  -> 59px
-export const BORDER_TOP = Math.round(5 * PX_PER_MM)    // 5mm  -> 59px
-export const BORDER_BOTTOM = Math.round(14 * PX_PER_MM) // 14mm -> 165px
+export const BORDER_SIDE = Math.round(3 * PX_PER_MM)   // 3mm  -> 35px
+export const BORDER_TOP = Math.round(3 * PX_PER_MM)    // 3mm  -> 35px
+export const BORDER_BOTTOM = Math.round(12 * PX_PER_MM) // 12mm -> 142px
 
 export const WINDOW = {
   x: BORDER_SIDE,

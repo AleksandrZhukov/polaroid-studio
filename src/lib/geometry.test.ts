@@ -12,9 +12,9 @@ describe('geometry constants', () => {
     expect(CARD_W).toBe(900)
     expect(CARD_H).toBe(1200)
   })
-  it('has borders of 5mm sides/top and 14mm bottom (in px @ 300dpi)', () => {
-    // window = card minus borders: 900-2*59=782 wide, 1200-59-165=976 tall
-    expect(WINDOW).toEqual({ x: 59, y: 59, width: 782, height: 976 })
+  it('has borders of 3mm sides/top and 12mm bottom (in px @ 300dpi)', () => {
+    // window = card minus borders: 900-2*35=830 wide, 1200-35-142=1023 tall
+    expect(WINDOW).toEqual({ x: 35, y: 35, width: 830, height: 1023 })
   })
   it('places slot 1 at x=900', () => {
     expect(slotX(0)).toBe(0)
@@ -39,10 +39,10 @@ describe('fit math', () => {
 describe('computeImageRenderProps', () => {
   it('centers a square image at cover-fit by default', () => {
     const props = computeImageRenderProps(1000, 1000, WINDOW, defaultTransform())
-    expect(props.x).toBeCloseTo(450, 3)   // 59 + 782/2
-    expect(props.y).toBeCloseTo(547, 3)   // 59 + 976/2
-    expect(props.scaleX).toBeCloseTo(0.976, 3) // max(782/1000, 976/1000)
-    expect(props.scaleY).toBeCloseTo(0.976, 3)
+    expect(props.x).toBeCloseTo(450, 3)     // 35 + 830/2
+    expect(props.y).toBeCloseTo(546.5, 3)   // 35 + 1023/2
+    expect(props.scaleX).toBeCloseTo(1.023, 3) // max(830/1000, 1023/1000)
+    expect(props.scaleY).toBeCloseTo(1.023, 3)
     expect(props.offsetX).toBe(500)
     expect(props.offsetY).toBe(500)
     expect(props.rotation).toBe(0)
@@ -51,8 +51,8 @@ describe('computeImageRenderProps', () => {
     const props = computeImageRenderProps(1000, 1000, WINDOW,
       { scale: 2, offsetX: 10, offsetY: -20, rotation: 15 })
     expect(props.x).toBeCloseTo(460, 3)
-    expect(props.y).toBeCloseTo(527, 3)
-    expect(props.scaleX).toBeCloseTo(1.952, 3)
+    expect(props.y).toBeCloseTo(526.5, 3)
+    expect(props.scaleX).toBeCloseTo(2.046, 3)
     expect(props.rotation).toBe(15)
   })
 })

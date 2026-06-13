@@ -1,6 +1,6 @@
 import { useStudioStore } from '../store/useStudioStore'
 import { WINDOW, coverFit, containFit } from '../lib/geometry'
-import { formatStampDate } from '../lib/dateStamp'
+import { dateToInputValue, inputValueToDate } from '../lib/dateStamp'
 
 function Slider(props: {
   label: string; value: number; min: number; max: number; step: number
@@ -34,8 +34,10 @@ export default function ControlPanel() {
   const updateTransform = useStudioStore((s) => s.updateTransform)
   const resetTransform = useStudioStore((s) => s.resetTransform)
   const dateStamp = useStudioStore((s) => s.dateStamp)
+  const dateOverrides = useStudioStore((s) => s.dateOverrides)
   const setDateStampEnabled = useStudioStore((s) => s.setDateStampEnabled)
   const setDateStampCorner = useStudioStore((s) => s.setDateStampCorner)
+  const setDateOverride = useStudioStore((s) => s.setDateOverride)
 
   const photo = photos.find((p) => p.id === currentId)
   const t = currentId ? transforms[currentId] : undefined
@@ -91,8 +93,23 @@ export default function ControlPanel() {
                   ? 'bg-[var(--color-accent-start)] text-white'
                   : 'bg-stage-600 text-ink-100 hover:bg-stage-700'}`}>Bottom right</button>
             </div>
-            <div className="text-[11px] text-ink-300">
-              {photo.dateTaken ? `This photo: ${formatStampDate(photo.dateTaken)}` : 'No date found for this photo'}
+            <label className="flex flex-col gap-1 text-[11px] text-ink-300">
+              Date on this photo
+              <input type="date"
+                value={dateToInputValue(dateOverrides[photo.id] ?? photo.dateTaken)}
+                onChange={(e) => setDateOverride(photo.id, inputValueToDate(e.target.value))}
+                className="rounded bg-stage-700 px-2 py-1.5 text-sm text-ink-100 [color-scheme:dark]" />
+            </label>
+            <div className="flex items-center justify-between text-[11px] text-ink-300">
+              <span>
+                {dateOverrides[photo.id]
+                  ? 'Manual override'
+                  : photo.dateTaken ? 'From photo (EXIF / file date)' : 'No date detected'}
+              </span>
+              {dateOverrides[photo.id] && (
+                <button onClick={() => setDateOverride(photo.id, null)}
+                  className="underline hover:text-ink-100">Reset to detected</button>
+              )}
             </div>
           </>
         )}

@@ -9,7 +9,8 @@ import type { DateStampSettings } from '../store/useStudioStore'
 
 function drawSheet(
   layer: Konva.Layer, sheet: Sheet,
-  transforms: Record<string, PhotoTransform>, dateStamp: DateStampSettings,
+  transforms: Record<string, PhotoTransform>,
+  dateStamp: DateStampSettings, dateOverrides: Record<string, Date>,
 ) {
   sheet.slots.forEach((photo, i) => {
     const group = new Konva.Group({ x: slotX(i as 0 | 1) })
@@ -23,8 +24,9 @@ function drawSheet(
       clip.add(new Konva.Image({ image: photo.img, ...props }))
       group.add(clip)
 
-      if (dateStamp.enabled && photo.dateTaken) {
-        const text = formatStampDate(photo.dateTaken)
+      const stampDate = dateOverrides[photo.id] ?? photo.dateTaken
+      if (dateStamp.enabled && stampDate) {
+        const text = formatStampDate(stampDate)
         const box = computeStampBox(text, WINDOW, dateStamp.corner)
         group.add(new Konva.Rect({
           x: box.boxX, y: box.boxY, width: box.boxW, height: box.boxH,
@@ -49,7 +51,8 @@ function drawSheet(
 
 /** Render one sheet to a PNG Blob at full print resolution (1800x1200). */
 export async function renderSheetToBlob(
-  sheet: Sheet, transforms: Record<string, PhotoTransform>, dateStamp: DateStampSettings,
+  sheet: Sheet, transforms: Record<string, PhotoTransform>,
+  dateStamp: DateStampSettings, dateOverrides: Record<string, Date>,
 ): Promise<Blob> {
   const container = document.createElement('div')
   document.body.appendChild(container)
@@ -57,7 +60,7 @@ export async function renderSheetToBlob(
   const layer = new Konva.Layer()
   stage.add(layer)
   try {
-    drawSheet(layer, sheet, transforms, dateStamp)
+    drawSheet(layer, sheet, transforms, dateStamp, dateOverrides)
     layer.draw()
     const dataUrl = stage.toDataURL({ mimeType: 'image/png', pixelRatio: 1 })
     const res = await fetch(dataUrl)
@@ -78,19 +81,21 @@ function download(blob: Blob, filename: string) {
 }
 
 export async function exportSheet(
-  sheet: Sheet, index: number, transforms: Record<string, PhotoTransform>, dateStamp: DateStampSettings,
+  sheet: Sheet, index: number, transforms: Record<string, PhotoTransform>,
+  dateStamp: DateStampSettings, dateOverrides: Record<string, Date>,
 ) {
-  const blob = await renderSheetToBlob(sheet, transforms, dateStamp)
+  const blob = await renderSheetToBlob(sheet, transforms, dateStamp, dateOverrides)
   download(blob, `polaroid-sheet-${index + 1}.png`)
 }
 
 export async function exportAllSheets(
-  sheets: Sheet[], transforms: Record<string, PhotoTransform>, dateStamp: DateStampSettings,
+  sheets: Sheet[], transforms: Record<string, PhotoTransform>,
+  dateStamp: DateStampSettings, dateOverrides: Record<string, Date>,
 ) {
-  if (sheets.length === 1) return exportSheet(sheets[0], 0, transforms, dateStamp)
+  if (sheets.length === 1) return exportSheet(sheets[0], 0, transforms, dateStamp, dateOverrides)
   const zip = new JSZip()
   for (let i = 0; i < sheets.length; i++) {
-    const blob = await renderSheetToBlob(sheets[i], transforms, dateStamp)
+    const blob = await renderSheetToBlob(sheets[i], transforms, dateStamp, dateOverrides)
     zip.file(`polaroid-sheet-${i + 1}.png`, blob)
   }
   const out = await zip.generateAsync({ type: 'blob' })

@@ -12,16 +12,16 @@ export default function App() {
   const hasPhotos = useStudioStore((s) => s.photos.length > 0)
 
   const exportCurrent = () => {
-    const { photos, transforms, currentId, dateStamp } = useStudioStore.getState()
+    const { photos, transforms, currentId, dateStamp, dateOverrides } = useStudioStore.getState()
     const sheets = pairing(photos)
     const idx = sheets.findIndex((sh) => sh.slots.some((p) => p?.id === currentId))
     const i = idx >= 0 ? idx : 0
-    if (sheets[i]) exportSheet(sheets[i], i, transforms, dateStamp)
+    if (sheets[i]) exportSheet(sheets[i], i, transforms, dateStamp, dateOverrides)
   }
 
   const exportAll = () => {
-    const { photos, transforms, dateStamp } = useStudioStore.getState()
-    exportAllSheets(pairing(photos), transforms, dateStamp)
+    const { photos, transforms, dateStamp, dateOverrides } = useStudioStore.getState()
+    exportAllSheets(pairing(photos), transforms, dateStamp, dateOverrides)
   }
 
   return (

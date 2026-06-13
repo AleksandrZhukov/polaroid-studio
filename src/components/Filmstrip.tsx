@@ -13,6 +13,7 @@ export default function Filmstrip() {
   const currentId = useStudioStore((s) => s.currentId)
   const transforms = useStudioStore((s) => s.transforms)
   const dateStamp = useStudioStore((s) => s.dateStamp)
+  const dateOverrides = useStudioStore((s) => s.dateOverrides)
   const setCurrent = useStudioStore((s) => s.setCurrent)
 
   const sheets = pairing(photos)
@@ -28,7 +29,8 @@ export default function Filmstrip() {
                 <Stage width={THUMB_W} height={THUMB_H} listening={false}>
                   <Layer scaleX={DS} scaleY={DS}>
                     <Group><PolaroidCard photo={p} transform={transforms[p.id]}
-                      dateStampCorner={dateStamp.enabled ? dateStamp.corner : null} /></Group>
+                      dateStampCorner={dateStamp.enabled ? dateStamp.corner : null}
+                      stampDate={dateOverrides[p.id] ?? p.dateTaken} /></Group>
                   </Layer>
                 </Stage>
               </button>

@@ -12,6 +12,8 @@ type StudioState = {
   transforms: Record<string, PhotoTransform>
   currentId: string | null
   dateStamp: DateStampSettings
+  /** Per-photo manual date override; takes precedence over the photo's parsed date. */
+  dateOverrides: Record<string, Date>
   addPhotos: (photos: Photo[]) => void
   setCurrent: (id: string) => void
   updateTransform: (id: string, partial: Partial<PhotoTransform>) => void
@@ -19,6 +21,7 @@ type StudioState = {
   removePhoto: (id: string) => void
   setDateStampEnabled: (enabled: boolean) => void
   setDateStampCorner: (corner: 'left' | 'right') => void
+  setDateOverride: (id: string, date: Date | null) => void
 }
 
 export const useStudioStore = create<StudioState>((set) => ({
@@ -26,6 +29,7 @@ export const useStudioStore = create<StudioState>((set) => ({
   transforms: {},
   currentId: null,
   dateStamp: { enabled: false, corner: 'right' },
+  dateOverrides: {},
 
   addPhotos: (incoming) => set((state) => {
     const transforms = { ...state.transforms }
@@ -54,8 +58,10 @@ export const useStudioStore = create<StudioState>((set) => ({
     const photos = state.photos.filter((p) => p.id !== id)
     const transforms = { ...state.transforms }
     delete transforms[id]
+    const dateOverrides = { ...state.dateOverrides }
+    delete dateOverrides[id]
     const currentId = state.currentId === id ? (photos[0]?.id ?? null) : state.currentId
-    return { photos, transforms, currentId }
+    return { photos, transforms, dateOverrides, currentId }
   }),
 
   setDateStampEnabled: (enabled) => set((state) => ({
@@ -65,4 +71,18 @@ export const useStudioStore = create<StudioState>((set) => ({
   setDateStampCorner: (corner) => set((state) => ({
     dateStamp: { ...state.dateStamp, corner },
   })),
+
+  setDateOverride: (id, date) => set((state) => {
+    const dateOverrides = { ...state.dateOverrides }
+    if (date) dateOverrides[id] = date
+    else delete dateOverrides[id]
+    return { dateOverrides }
+  }),
 }))
+
+/** The date to stamp for a photo: manual override if set, otherwise its parsed date. */
+export function effectiveStampDate(
+  photo: Photo, overrides: Record<string, Date>,
+): Date | null {
+  return overrides[photo.id] ?? photo.dateTaken
+}

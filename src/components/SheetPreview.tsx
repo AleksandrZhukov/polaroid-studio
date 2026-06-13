@@ -12,6 +12,7 @@ export default function SheetPreview() {
   const currentId = useStudioStore((s) => s.currentId)
   const transforms = useStudioStore((s) => s.transforms)
   const dateStamp = useStudioStore((s) => s.dateStamp)
+  const dateOverrides = useStudioStore((s) => s.dateOverrides)
 
   const sheets = pairing(photos)
   const sheet = sheets.find((sh) => sh.slots.some((p) => p?.id === currentId)) ?? sheets[0]
@@ -25,7 +26,8 @@ export default function SheetPreview() {
             <Group key={i} x={slotX(i as 0 | 1)}>
               <PolaroidCard photo={p}
                 transform={p ? (transforms[p.id] ?? defaultTransform()) : defaultTransform()}
-                dateStampCorner={dateStamp.enabled ? dateStamp.corner : null} />
+                dateStampCorner={dateStamp.enabled ? dateStamp.corner : null}
+                stampDate={p ? (dateOverrides[p.id] ?? p.dateTaken) : null} />
             </Group>
           ))}
           {/* cut guides: short thin ticks top and bottom (no full line) */}

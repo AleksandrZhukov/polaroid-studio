@@ -12,20 +12,22 @@ type Props = {
   shadow?: boolean
   /** Show the full image faded behind the frame so cropped-out areas are visible (editor only). */
   ghost?: boolean
-  /** When set (and the photo has a date), stamp the date in this bottom corner of the photo. */
+  /** When set (with a stampDate), stamp the date in this bottom corner of the photo. */
   dateStampCorner?: 'left' | 'right' | null
+  /** The date to stamp (override or parsed); null hides the stamp. */
+  stampDate?: Date | null
 }
 
-export default function PolaroidCard({ photo, transform, interactive, onPan, shadow, ghost, dateStampCorner }: Props) {
+export default function PolaroidCard({ photo, transform, interactive, onPan, shadow, ghost, dateStampCorner, stampDate }: Props) {
   const props = photo
     ? computeImageRenderProps(photo.naturalWidth, photo.naturalHeight, WINDOW, transform)
     : null
 
-  const stamp = photo && photo.dateTaken && dateStampCorner
+  const stamp = photo && stampDate && dateStampCorner
     ? {
         corner: dateStampCorner,
-        text: formatStampDate(photo.dateTaken),
-        box: computeStampBox(formatStampDate(photo.dateTaken), WINDOW, dateStampCorner),
+        text: formatStampDate(stampDate),
+        box: computeStampBox(formatStampDate(stampDate), WINDOW, dateStampCorner),
       }
     : null
 

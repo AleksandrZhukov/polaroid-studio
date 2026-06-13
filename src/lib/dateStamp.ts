@@ -9,6 +9,21 @@ export function formatStampDate(d: Date): string {
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`
 }
 
+/** Format a Date as the "YYYY-MM-DD" value an <input type="date"> expects (local time). */
+export function dateToInputValue(d: Date | null): string {
+  if (!d || Number.isNaN(d.getTime())) return ''
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+/** Parse a "YYYY-MM-DD" input value into a local Date, or null if invalid/empty. */
+export function inputValueToDate(s: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s)
+  if (!m) return null
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  return Number.isNaN(d.getTime()) ? null : d
+}
+
 /** Font size for the stamp, scaled to the photo window height. */
 export function stampFontSize(winHeight: number): number {
   return Math.round(winHeight * 0.035)

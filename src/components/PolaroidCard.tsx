@@ -9,9 +9,11 @@ type Props = {
   interactive?: boolean
   onPan?: (offsetX: number, offsetY: number) => void
   shadow?: boolean
+  /** Show the full image faded behind the frame so cropped-out areas are visible (editor only). */
+  ghost?: boolean
 }
 
-export default function PolaroidCard({ photo, transform, interactive, onPan, shadow }: Props) {
+export default function PolaroidCard({ photo, transform, interactive, onPan, shadow, ghost }: Props) {
   const props = photo
     ? computeImageRenderProps(photo.naturalWidth, photo.naturalHeight, WINDOW, transform)
     : null
@@ -31,6 +33,10 @@ export default function PolaroidCard({ photo, transform, interactive, onPan, sha
         shadowBlur={shadow ? 40 : 0}
         shadowOffsetY={shadow ? 18 : 0}
       />
+      {/* ghost: full image faded so the user sees what's cropped out (editor only) */}
+      {photo && props && ghost && (
+        <KonvaImage image={photo.img} {...props} opacity={0.4} listening={false} />
+      )}
       {/* photo, clipped to the window */}
       {photo && props && (
         <Group clipX={WINDOW.x} clipY={WINDOW.y} clipWidth={WINDOW.width} clipHeight={WINDOW.height}>
@@ -41,6 +47,13 @@ export default function PolaroidCard({ photo, transform, interactive, onPan, sha
             onDragMove={handleDragMove}
           />
         </Group>
+      )}
+      {/* outline of the polaroid window, so the crop boundary is obvious while editing */}
+      {ghost && (
+        <Rect
+          x={WINDOW.x} y={WINDOW.y} width={WINDOW.width} height={WINDOW.height}
+          stroke="rgba(124,92,255,0.9)" strokeWidth={2} dash={[10, 6]} listening={false}
+        />
       )}
     </Group>
   )

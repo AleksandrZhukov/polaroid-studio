@@ -49,6 +49,7 @@ export default function EditorStage() {
               transform={transform}
               interactive
               shadow
+              ghost
               onPan={(ox, oy) => updateTransform(photo.id, { offsetX: ox, offsetY: oy })}
             />
           )}

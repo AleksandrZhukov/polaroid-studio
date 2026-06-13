@@ -4,9 +4,13 @@ export const SHEET_H = 4 * DPI   // 1200
 export const CARD_W = SHEET_W / 2 // 900
 export const CARD_H = SHEET_H     // 1200
 
-export const BORDER_SIDE = 48
-export const BORDER_TOP = 48
-export const BORDER_BOTTOM = 348
+/** Pixels per millimetre at the print resolution (300 DPI). */
+export const PX_PER_MM = DPI / 25.4
+
+/** Frame borders specified in millimetres on the final print, converted to px. */
+export const BORDER_SIDE = Math.round(5 * PX_PER_MM)   // 5mm  -> 59px
+export const BORDER_TOP = Math.round(5 * PX_PER_MM)    // 5mm  -> 59px
+export const BORDER_BOTTOM = Math.round(14 * PX_PER_MM) // 14mm -> 165px
 
 export const WINDOW = {
   x: BORDER_SIDE,

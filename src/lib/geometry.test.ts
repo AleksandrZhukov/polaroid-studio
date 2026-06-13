@@ -3,6 +3,7 @@ import {
   SHEET_W, SHEET_H, CARD_W, CARD_H, WINDOW,
   coverFit, containFit, clampScale, slotX,
   defaultTransform, computeImageRenderProps,
+  rotatedBounds, coverScale, containScale,
 } from './geometry'
 
 describe('geometry constants', () => {
@@ -33,6 +34,30 @@ describe('fit math', () => {
     expect(clampScale(10)).toBe(5)
     expect(clampScale(0)).toBe(0.2)
     expect(clampScale(1.5)).toBe(1.5)
+  })
+})
+
+describe('rotation-aware fit', () => {
+  const win = { x: 35, y: 35, width: 830, height: 1023 }
+
+  it('rotatedBounds swaps dimensions at 90°', () => {
+    expect(rotatedBounds(1600, 1000, 0).w).toBeCloseTo(1600, 3)
+    expect(rotatedBounds(1600, 1000, 0).h).toBeCloseTo(1000, 3)
+    expect(rotatedBounds(1600, 1000, 90).w).toBeCloseTo(1000, 3)
+    expect(rotatedBounds(1600, 1000, 90).h).toBeCloseTo(1600, 3)
+  })
+
+  it('matches plain fit at rotation 0', () => {
+    expect(coverScale(1600, 1000, win, 0)).toBeCloseTo(coverFit(1600, 1000, win.width, win.height), 6)
+    expect(containScale(1600, 1000, win, 0)).toBeCloseTo(containFit(1600, 1000, win.width, win.height), 6)
+  })
+
+  it('uses swapped dimensions at 90° (and 450°)', () => {
+    // landscape image rotated upright: cover uses the swapped bounds
+    expect(coverScale(1600, 1000, win, 90)).toBeCloseTo(Math.max(830 / 1000, 1023 / 1600), 4)
+    expect(containScale(1600, 1000, win, 90)).toBeCloseTo(Math.min(830 / 1000, 1023 / 1600), 4)
+    // 450° is 90° — must behave identically
+    expect(coverScale(1600, 1000, win, 450)).toBeCloseTo(coverScale(1600, 1000, win, 90), 6)
   })
 })
 

@@ -51,6 +51,25 @@ export function clampScale(s: number): number {
   return Math.min(SCALE_MAX, Math.max(SCALE_MIN, s))
 }
 
+/** Axis-aligned bounding box of an (unscaled) image rotated by `rotationDeg`. */
+export function rotatedBounds(iw: number, ih: number, rotationDeg: number): { w: number; h: number } {
+  const r = (rotationDeg * Math.PI) / 180
+  const c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r))
+  return { w: iw * c + ih * s, h: iw * s + ih * c }
+}
+
+/** Draw scale that makes the rotated image fully cover the window. */
+export function coverScale(iw: number, ih: number, win: Rect, rotationDeg: number): number {
+  const b = rotatedBounds(iw, ih, rotationDeg)
+  return Math.max(win.width / b.w, win.height / b.h)
+}
+
+/** Draw scale that makes the whole rotated image fit inside the window. */
+export function containScale(iw: number, ih: number, win: Rect, rotationDeg: number): number {
+  const b = rotatedBounds(iw, ih, rotationDeg)
+  return Math.min(win.width / b.w, win.height / b.h)
+}
+
 export type ImageRenderProps = {
   x: number; y: number
   scaleX: number; scaleY: number

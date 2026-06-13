@@ -1,5 +1,5 @@
 import { useStudioStore } from '../store/useStudioStore'
-import { WINDOW, coverFit, containFit } from '../lib/geometry'
+import { WINDOW, coverFit, coverScale, containScale } from '../lib/geometry'
 import { dateToInputValue, inputValueToDate } from '../lib/dateStamp'
 
 function Slider(props: {
@@ -45,9 +45,11 @@ export default function ControlPanel() {
     return <div className="p-4 text-sm text-ink-300">Select a photo to edit.</div>
   }
 
-  const cover = coverFit(photo.naturalWidth, photo.naturalHeight, WINDOW.width, WINDOW.height)
-  const contain = containFit(photo.naturalWidth, photo.naturalHeight, WINDOW.width, WINDOW.height)
-  const containScale = contain / cover // transform.scale that fits whole image
+  // transform.scale is relative to the rotation-0 cover baseline (see computeImageRenderProps).
+  // Convert the rotation-aware fit scales into that baseline so fit works at any rotation.
+  const baseline = coverFit(photo.naturalWidth, photo.naturalHeight, WINDOW.width, WINDOW.height)
+  const fitCoverScale = coverScale(photo.naturalWidth, photo.naturalHeight, WINDOW, t.rotation) / baseline
+  const fitWholeScale = containScale(photo.naturalWidth, photo.naturalHeight, WINDOW, t.rotation) / baseline
 
   return (
     <div className="flex flex-col gap-5 p-4">
@@ -68,8 +70,8 @@ export default function ControlPanel() {
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <Btn onClick={() => updateTransform(photo.id, { scale: 1, offsetX: 0, offsetY: 0 })}>Fit cover</Btn>
-        <Btn onClick={() => updateTransform(photo.id, { scale: containScale, offsetX: 0, offsetY: 0 })}>Fit whole</Btn>
+        <Btn onClick={() => updateTransform(photo.id, { scale: fitCoverScale, offsetX: 0, offsetY: 0 })}>Fit cover</Btn>
+        <Btn onClick={() => updateTransform(photo.id, { scale: fitWholeScale, offsetX: 0, offsetY: 0 })}>Fit whole</Btn>
         <Btn onClick={() => updateTransform(photo.id, { offsetX: 0, offsetY: 0 })}>Center</Btn>
         <Btn onClick={() => resetTransform(photo.id)}>Reset all</Btn>
       </div>
